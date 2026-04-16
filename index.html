@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="תזונה AI">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>תזונה חכמה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface2: #1e1e1e;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0f0f0;
+    --text2: #888;
+    --text3: #555;
+    --green: #4ade80;
+    --green-dim: rgba(74,222,128,0.12);
+    --green-border: rgba(74,222,128,0.3);
+    --amber: #fbbf24;
+    --amber-dim: rgba(251,191,36,0.1);
+    --red: #f87171;
+    --red-dim: rgba(248,113,113,0.1);
+    --safe-top: env(safe-area-inset-top, 44px);
+    --safe-bottom: env(safe-area-inset-bottom, 20px);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%; background: var(--bg);
+    font-family: 'Heebo', sans-serif; color: var(--text);
+    overflow: hidden;
+  }
+
+  .app {
+    display: flex; flex-direction: column;
+    height: 100%; max-width: 430px; margin: 0 auto;
+  }
+
+  /* ── Header ── */
+  .header {
+    padding: calc(var(--safe-top) + 8px) 20px 16px;
+    background: var(--bg);
+    border-bottom: 0.5px solid var(--border);
+    position: relative; z-index: 10;
+  }
+  .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--green-dim); border: 0.5px solid var(--green-border);
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+  .logo-text { font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
+  .logo-sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
+  .key-btn {
+    padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: 500;
+    border: 0.5px solid var(--border2); background: var(--surface);
+    color: var(--text2); cursor: pointer; font-family: 'Heebo', sans-serif;
+  }
+  .key-btn.has-key { border-color: var(--green-border); color: var(--green); background: var(--green-dim); }
+
+  /* ── Tabs ── */
+  .tabs {
+    display: flex; gap: 8px;
+    padding: 0 2px;
+  }
+  .tab {
+    flex: 1; padding: 9px 0; font-size: 13px; font-weight: 500;
+    border-radius: 10px; border: 0.5px solid transparent;
+    background: none; color: var(--text3); cursor: pointer;
+    font-family: 'Heebo', sans-serif; transition: all 0.15s;
+  }
+  .tab.active {
+    background: var(--surface); color: var(--text);
+    border-color: var(--border2);
+  }
+
+  /* ── Scroll area ── */
+  .scroll {
+    flex: 1; overflow-y: auto; padding: 20px 20px calc(var(--safe-bottom) + 20px);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* ── API Key screen ── */
+  .key-screen {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; min-height: 60vh; text-align: center; gap: 16px;
+  }
+  .key-screen .big-icon { font-size: 48px; margin-bottom: 8px; }
+  .key-screen h2 { font-size: 20px; font-weight: 600; }
+  .key-screen p { font-size: 14px; color: var(--text2); line-height: 1.6; max-width: 280px; }
+  .key-screen a { color: var(--green); text-decoration: none; }
+
+  /* ── Forms ── */
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block; font-size: 12px; color: var(--text3);
+    margin-bottom: 6px; font-weight: 500; letter-spacing: 0.3px;
+  }
+  .field input, .field select {
+    width: 100%; padding: 12px 14px;
+    background: var(--surface); border: 0.5px solid var(--border2);
+    border-radius: 12px; font-size: 15px; color: var(--text);
+    font-family: 'Heebo', sans-serif; appearance: none; -webkit-appearance: none;
+    transition: border-color 0.15s;
+  }
+  .field input:focus, .field select:focus {
+    outline: none; border-color: var(--green-border);
+    box-shadow: 0 0 0 3px rgba(74,222,128,0.08);
+  }
+  .field input::placeholder { color: var(--text3); }
+  .row2 { display: flex; gap: 10px; }
+  .row2 .field { flex: 1; }
+
+  /* ── Buttons ── */
+  .btn-primary {
+    width: 100%; padding: 15px; border-radius: 14px;
+    background: var(--green); color: #0a0a0a;
+    border: none; font-size: 15px; font-weight: 600;
+    font-family: 'Heebo', sans-serif; cursor: pointer;
+    margin-top: 6px; transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn-primary:active { transform: scale(0.98); opacity: 0.9; }
+  .btn-primary:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  /* ── Result cards ── */
+  .result { margin-top: 20px; animation: fadeUp 0.3s ease; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+  .macro-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+  .macro-card {
+    background: var(--surface); border: 0.5px solid var(--border);
+    border-radius: 12px; padding: 12px 8px; text-align: center;
+  }
+  .macro-card .val { font-size: 19px; font-weight: 600; color: var(--green); }
+  .macro-card .lbl { font-size: 10px; color: var(--text3); margin-top: 3px; }
+
+  .meal-list { display: flex; flex-direction: column; gap: 10px; }
+  .meal-item {
+    background: var(--surface); border: 0.5px solid var(--border);
+    border-radius: 12px; padding: 14px;
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+  .meal-time {
+    font-size: 11px; color: var(--text3); min-width: 38px;
+    padding-top: 2px; text-align: center;
+  }
+  .meal-info { flex: 1; }
+  .meal-name { font-size: 14px; font-weight: 500; }
+  .meal-kcal { font-size: 11px; color: var(--green); margin-top: 2px; }
+  .meal-foods { font-size: 12px; color: var(--text2); margin-top: 5px; line-height: 1.5; }
+
+  .note-box {
+    background: var(--amber-dim); border: 0.5px solid rgba(251,191,36,0.2);
+    border-radius: 12px; padding: 12px 14px; margin-top: 12px;
+    font-size: 13px; color: #fbbf24; line-height: 1.6;
+  }
+
+  /* ── Image upload ── */
+  .upload-zone {
+    border: 1.5px dashed var(--border2); border-radius: 16px;
+    padding: 32px 20px; text-align: center; cursor: pointer;
+    transition: all 0.15s; margin-bottom: 16px;
+  }
+  .upload-zone:active { border-color: var(--green-border); background: var(--green-dim); }
+  .upload-zone.has-img { padding: 0; border: none; }
+  .upload-zone .uicon { font-size: 36px; margin-bottom: 10px; }
+  .upload-zone p { font-size: 14px; color: var(--text2); }
+  .upload-zone small { font-size: 12px; color: var(--text3); display: block; margin-top: 4px; }
+  #preview { width: 100%; border-radius: 16px; display: none; max-height: 260px; object-fit: cover; }
+
+  /* ── Food table ── */
+  .food-table-wrap { overflow-x: auto; margin-bottom: 16px; }
+  table.ft {
+    width: 100%; border-collapse: collapse; font-size: 13px;
+    min-width: 340px;
+  }
+  .ft th {
+    text-align: right; color: var(--text3); font-weight: 500;
+    padding: 8px 10px; border-bottom: 0.5px solid var(--border2);
+    font-size: 11px; letter-spacing: 0.3px;
+  }
+  .ft td {
+    padding: 10px; border-bottom: 0.5px solid var(--border);
+    color: var(--text); vertical-align: middle;
+  }
+  .ft tr:last-child td {
+    border-bottom: none; font-weight: 600; color: var(--green);
+    background: var(--green-dim);
+  }
+  .ft tr:last-child td:first-child { border-radius: 0 0 0 10px; }
+  .ft tr:last-child td:last-child { border-radius: 0 0 10px 0; }
+
+  /* ── Spinner ── */
+  .spinner {
+    display: inline-block; width: 16px; height: 16px;
+    border: 2px solid rgba(10,10,10,0.3);
+    border-top-color: #0a0a0a; border-radius: 50%;
+    animation: spin 0.6s linear infinite; vertical-align: middle; margin-right: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .err {
+    background: var(--red-dim); border: 0.5px solid rgba(248,113,113,0.2);
+    border-radius: 12px; padding: 12px 14px; color: var(--red); font-size: 13px; margin-top: 14px;
+  }
+
+  /* ── Modal ── */
+  .modal-bg {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7); z-index: 100;
+    align-items: flex-end; justify-content: center;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--surface); border-radius: 20px 20px 0 0;
+    padding: 20px 20px calc(var(--safe-bottom) + 24px);
+    width: 100%; max-width: 430px;
+    border-top: 0.5px solid var(--border2);
+  }
+  .modal h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+  .modal p { font-size: 13px; color: var(--text2); margin-bottom: 14px; line-height: 1.5; }
+  .modal input {
+    width: 100%; padding: 12px 14px; background: var(--surface2);
+    border: 0.5px solid var(--border2); border-radius: 12px;
+    font-size: 15px; color: var(--text); font-family: 'Heebo', sans-serif;
+    margin-bottom: 12px; direction: ltr; text-align: left;
+  }
+  .modal input:focus { outline: none; border-color: var(--green-border); }
+  .modal-actions { display: flex; gap: 10px; }
+  .modal-actions button {
+    flex: 1; padding: 13px; border-radius: 12px; font-size: 14px;
+    font-weight: 500; cursor: pointer; font-family: 'Heebo', sans-serif; border: none;
+  }
+  .modal-actions .save { background: var(--green); color: #0a0a0a; }
+  .modal-actions .cancel { background: var(--surface2); color: var(--text2); }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <div class="header-top">
+      <div class="logo">
+        <div class="logo-icon">🥗</div>
+        <div>
+          <div class="logo-text">תזונה חכמה</div>
+          <div class="logo-sub">מופעל על ידי Claude AI</div>
+        </div>
+      </div>
+      <button class="key-btn" id="keyBtn" onclick="openModal()">הגדר API Key</button>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('plan', this)">📋 תוכנית תזונה</button>
+      <button class="tab" onclick="switchTab('analyze', this)">📸 ניתוח צלחת</button>
+    </div>
+  </div>
+
+  <div class="scroll" id="scroll">
+
+    <!-- PLAN TAB -->
+    <div id="plan">
+      <div id="planContent">
+        <div class="field">
+          <label>שם</label>
+          <input type="text" id="name" placeholder="שמך" autocomplete="given-name">
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>גיל</label>
+            <input type="number" id="age" placeholder="30" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label>משקל (ק"ג)</label>
+            <input type="number" id="weight" placeholder="75" inputmode="decimal">
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>גובה (ס"מ)</label>
+            <input type="number" id="height" placeholder="175" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label>מין</label>
+            <select id="gender">
+              <option value="זכר">זכר</option>
+              <option value="נקבה">נקבה</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>מטרה</label>
+          <select id="goal">
+            <option value="ירידה במשקל">ירידה במשקל</option>
+            <option value="עלייה במסת שריר">עלייה במסת שריר</option>
+            <option value="שמירה על משקל">שמירה על משקל</option>
+            <option value="שיפור ביצועי ספורט">שיפור ביצועי ספורט</option>
+          </select>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>זמן להשגת המטרה</label>
+            <select id="target_time">
+              <option value="חודש אחד">חודש</option>
+              <option value="3 חודשים" selected>3 חודשים</option>
+              <option value="6 חודשים">6 חודשים</option>
+              <option value="שנה">שנה</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>רמת פעילות</label>
+            <select id="activity">
+              <option value="נמוכה (משרדי, ללא ספורט)">נמוכה</option>
+              <option value="בינונית (3-4 אימונים בשבוע)" selected>בינונית</option>
+              <option value="גבוהה (5-6 אימונים בשבוע)">גבוהה</option>
+              <option value="ספורטאי מקצועי (כל יום)">ספורטאי</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-primary" id="planBtn" onclick="buildPlan()">בנה תוכנית תזונה</button>
+        <div id="planResult"></div>
+      </div>
+    </div>
+
+    <!-- ANALYZE TAB -->
+    <div id="analyze" style="display:none">
+      <div class="upload-zone" id="dropArea" onclick="document.getElementById('imgInput').click()">
+        <div class="uicon">📷</div>
+        <p>הקלק לצילום או בחירת תמונה</p>
+        <small>JPG • PNG • HEIC</small>
+      </div>
+      <input type="file" id="imgInput" accept="image/*" style="display:none" onchange="previewImage(event)">
+      <img id="preview" alt="תצוגה מקדימה">
+      <button class="btn-primary" id="analyzeBtn" onclick="analyzeFood()" style="display:none; margin-top: 14px;">
+        נתח את הצלחת
+      </button>
+      <div id="analyzeResult"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- API Key Modal -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h3>🔑 הגדרת API Key</h3>
+    <p>
+      כדי להשתמש באפליקציה נדרש מפתח Anthropic API.<br>
+      ניתן לקבל מפתח בחינם בכתובת
+      <a href="https://console.anthropic.com" style="color:var(--green)">console.anthropic.com</a>.<br>
+      המפתח נשמר <strong>רק במכשירך</strong> ולא נשלח לשום שרת אחר.
+    </p>
+    <input type="password" id="keyInput" placeholder="sk-ant-..." autocomplete="off" spellcheck="false">
+    <div class="modal-actions">
+      <button class="cancel" onclick="closeModal()">ביטול</button>
+      <button class="save" onclick="saveKey()">שמור</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── State ──
+let apiKey = localStorage.getItem('anthropic_key') || '';
+let imgBase64 = null;
+let imgType = 'image/jpeg';
+
+// ── Init ──
+if (apiKey) updateKeyBtn(true);
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+function updateKeyBtn(hasKey) {
+  const btn = document.getElementById('keyBtn');
+  btn.textContent = hasKey ? '✓ API Key' : 'הגדר API Key';
+  btn.className = 'key-btn' + (hasKey ? ' has-key' : '');
+}
+
+function openModal() {
+  document.getElementById('keyInput').value = apiKey;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+}
+function saveKey() {
+  const k = document.getElementById('keyInput').value.trim();
+  if (!k) return;
+  apiKey = k;
+  localStorage.setItem('anthropic_key', k);
+  updateKeyBtn(true);
+  closeModal();
+}
+
+function switchTab(tab, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('plan').style.display = tab === 'plan' ? 'block' : 'none';
+  document.getElementById('analyze').style.display = tab === 'analyze' ? 'block' : 'none';
+  document.getElementById('scroll').scrollTop = 0;
+}
+
+// ── API Call ──
+async function callClaude(messages, system) {
+  if (!apiKey) { openModal(); throw new Error('נדרש API Key'); }
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': apiKey,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: 'claude-opus-4-5',
+      max_tokens: 1200,
+      system,
+      messages
+    })
+  });
+  const data = await res.json();
+  if (data.error) throw new Error(data.error.message);
+  return data.content[0].text;
+}
+
+// ── Plan ──
+async function buildPlan() {
+  const name = document.getElementById('name').value || 'המשתמש';
+  const age = document.getElementById('age').value;
+  const weight = document.getElementById('weight').value;
+  const height = document.getElementById('height').value;
+  const gender = document.getElementById('gender').value;
+  const goal = document.getElementById('goal').value;
+  const target_time = document.getElementById('target_time').value;
+  const activity = document.getElementById('activity').value;
+
+  if (!age || !weight || !height) {
+    document.getElementById('planResult').innerHTML = '<div class="err">אנא מלא גיל, משקל וגובה.</div>';
+    return;
+  }
+
+  const btn = document.getElementById('planBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>מחשב תוכנית...';
+  document.getElementById('planResult').innerHTML = '';
+
+  try {
+    const system = `אתה תזונאי מומחה. תגיב תמיד בעברית. החזר JSON בלבד ללא backticks ו-markdown.`;
+    const prompt = `בנה תוכנית תזונה יומית:
+שם: ${name} | גיל: ${age} | משקל: ${weight}ק"ג | גובה: ${height}ס"מ | מין: ${gender}
+מטרה: ${goal} | לוח זמנים: ${target_time} | פעילות: ${activity}
+
+החזר JSON:
+{
+  "calories": 2200,
+  "protein_g": 165,
+  "carbs_g": 220,
+  "fat_g": 73,
+  "meals": [
+    {"name":"ארוחת בוקר","time":"07:00","foods":"תיאור","calories":450},
+    {"name":"חטיף","time":"10:30","foods":"תיאור","calories":200},
+    {"name":"ארוחת צהריים","time":"13:00","foods":"תיאור","calories":600},
+    {"name":"חטיף","time":"16:30","foods":"תיאור","calories":250},
+    {"name":"ארוחת ערב","time":"19:00","foods":"תיאור","calories":500}
+  ],
+  "note": "הסבר קצר"
+}`;
+
+    const text = await callClaude([{ role: 'user', content: prompt }], system);
+    const data = JSON.parse(text.replace(/```json|```/g, '').trim());
+
+    let html = `<div class="result">
+      <div class="macro-grid">
+        <div class="macro-card"><div class="val">${data.calories}</div><div class="lbl">קלוריות</div></div>
+        <div class="macro-card"><div class="val">${data.protein_g}g</div><div class="lbl">חלבון</div></div>
+        <div class="macro-card"><div class="val">${data.carbs_g}g</div><div class="lbl">פחמימה</div></div>
+        <div class="macro-card"><div class="val">${data.fat_g}g</div><div class="lbl">שומן</div></div>
+      </div>
+      <div class="meal-list">`;
+
+    (data.meals || []).forEach(m => {
+      html += `<div class="meal-item">
+        <div class="meal-time">${m.time}</div>
+        <div class="meal-info">
+          <div class="meal-name">${m.name}</div>
+          <div class="meal-kcal">${m.calories} קלוריות</div>
+          <div class="meal-foods">${m.foods}</div>
+        </div>
+      </div>`;
+    });
+
+    html += `</div>`;
+    if (data.note) html += `<div class="note-box">💡 ${data.note}</div>`;
+    html += `</div>`;
+
+    document.getElementById('planResult').innerHTML = html;
+    setTimeout(() => document.getElementById('planResult').scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+  } catch (e) {
+    document.getElementById('planResult').innerHTML = `<div class="err">שגיאה: ${e.message}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'בנה תוכנית תזונה';
+  }
+}
+
+// ── Analyze ──
+function previewImage(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  imgType = file.type || 'image/jpeg';
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const src = ev.target.result;
+    const preview = document.getElementById('preview');
+    preview.src = src;
+    preview.style.display = 'block';
+    const zone = document.getElementById('dropArea');
+    zone.classList.add('has-img');
+    zone.innerHTML = '';
+    document.getElementById('analyzeBtn').style.display = 'block';
+    imgBase64 = src.split(',')[1];
+    document.getElementById('analyzeResult').innerHTML = '';
+  };
+  reader.readAsDataURL(file);
+}
+
+async function analyzeFood() {
+  if (!imgBase64) return;
+  const btn = document.getElementById('analyzeBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>מנתח...';
+  document.getElementById('analyzeResult').innerHTML = '';
+
+  try {
+    const system = `אתה תזונאי מומחה לניתוח תמונות. תגיב בעברית. JSON בלבד ללא backticks.`;
+    const userContent = [
+      {
+        type: 'image',
+        source: { type: 'base64', media_type: imgType, data: imgBase64 }
+      },
+      {
+        type: 'text',
+        text: `זהה כל מרכיב בתמונה, הערך משקל, וחשב ערכים תזונתיים.
+JSON:
+{
+  "items": [
+    {"name":"שם","weight_g":100,"calories":200,"protein_g":10,"carbs_g":25,"fat_g":5}
+  ],
+  "total": {"calories":400,"protein_g":20,"carbs_g":50,"fat_g":10}
+}`
+      }
+    ];
+
+    const text = await callClaude([{ role: 'user', content: userContent }], system);
+    const data = JSON.parse(text.replace(/```json|```/g, '').trim());
+
+    let html = `<div class="result">
+      <div class="macro-grid">
+        <div class="macro-card"><div class="val">${data.total.calories}</div><div class="lbl">קלוריות</div></div>
+        <div class="macro-card"><div class="val">${data.total.protein_g}g</div><div class="lbl">חלבון</div></div>
+        <div class="macro-card"><div class="val">${data.total.carbs_g}g</div><div class="lbl">פחמימה</div></div>
+        <div class="macro-card"><div class="val">${data.total.fat_g}g</div><div class="lbl">שומן</div></div>
+      </div>
+      <div class="food-table-wrap">
+      <table class="ft" dir="rtl">
+        <tr><th>מרכיב</th><th>משקל</th><th>קל'</th><th>חלב'</th><th>פחמ'</th><th>שומן</th></tr>`;
+
+    (data.items || []).forEach(item => {
+      html += `<tr>
+        <td>${item.name}</td>
+        <td>${item.weight_g}g</td>
+        <td>${item.calories}</td>
+        <td>${item.protein_g}g</td>
+        <td>${item.carbs_g}g</td>
+        <td>${item.fat_g}g</td>
+      </tr>`;
+    });
+
+    html += `<tr>
+      <td>סה"כ</td><td>—</td>
+      <td>${data.total.calories}</td>
+      <td>${data.total.protein_g}g</td>
+      <td>${data.total.carbs_g}g</td>
+      <td>${data.total.fat_g}g</td>
+    </tr></table></div></div>`;
+
+    document.getElementById('analyzeResult').innerHTML = html;
+  } catch (e) {
+    document.getElementById('analyzeResult').innerHTML = `<div class="err">שגיאה: ${e.message}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'נתח את הצלחת';
+  }
+}
+</script>
+</body>
+</html>
